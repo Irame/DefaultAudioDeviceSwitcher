@@ -40,6 +40,10 @@ internal static class Pactl
             using var process = Process.Start(psi);
             if (process == null) return;
 
+            // ReadLine blocks until the next event, so kill pactl directly on cancel. Otherwise it
+            // outlives the app and keeps the AppImage mounted.
+            using var killOnCancel = cancellationToken.Register(() => process.Kill());
+
             while (!cancellationToken.IsCancellationRequested)
             {
                 string? line = process.StandardOutput.ReadLine();

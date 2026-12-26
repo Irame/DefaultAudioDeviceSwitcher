@@ -42,3 +42,16 @@ Next steps / improvements
 - Replace the dynamic/reflection approach with direct GTK/Ayatana bindings once the exact NuGet package names/versions are determined.
 - Add icons, visual default-checkmark, and better error handling.
 - Support sources (input) similarly if needed.
+
+## AppImage
+
+Releases contain `DefaultAudioDeviceSwitcher-x86_64.AppImage`, which bundles .NET, GTK and AppIndicator:
+
+```bash
+chmod +x DefaultAudioDeviceSwitcher-x86_64.AppImage
+./DefaultAudioDeviceSwitcher-x86_64.AppImage
+```
+
+Required on the host: `pactl` 16 or newer (Arch/CachyOS: `libpulse`, Debian/Ubuntu/Fedora: `pulseaudio-utils`), FUSE, and X11 or XWayland.
+
+To build it yourself, run `appimage-build/build.sh` on Debian/Ubuntu. The required packages are listed in `.github/workflows/flatpak-build.yml`.
