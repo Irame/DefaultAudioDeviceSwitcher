@@ -40,6 +40,10 @@ internal static class Pactl
             using var process = Process.Start(psi);
             if (process == null) return;
 
+            // ReadLine blocks until the next event, so kill pactl directly on cancel. Otherwise it
+            // outlives the app and keeps the AppImage mounted.
+            using var killOnCancel = cancellationToken.Register(() => process.Kill());
+
             while (!cancellationToken.IsCancellationRequested)
             {
                 string? line = process.StandardOutput.ReadLine();
@@ -101,10 +105,21 @@ internal static class Pactl
         
         var cardProfiles = cards.ToDictionary(c => c.Name, c => c.ActiveProfile);
         
-        return audioSinks?.Where(s => cardProfiles
-            .ContainsKey(s.Properties["device.name"]))
-            .Select(s => (s.Name, s.Properties["device.name"], cardProfiles[s.Properties["device.name"]]))
-            .ToList();
+        if (audioSinks == null)
+            return null;
+
+        var selectedProfiles = new List<(string Sink, string Card, string Profile)>();
+        foreach (var sink in audioSinks)
+        {
+            // Virtual sinks (e.g. null sinks) don't belong to a card and have no device.name
+            if (sink.Properties.TryGetValue("device.name", out var cardName)
+                && cardProfiles.TryGetValue(cardName, out var profile))
+            {
+                selectedProfiles.Add((sink.Name, cardName, profile));
+            }
+        }
+
+        return selectedProfiles;
     }
 
     public static DefaultDeviceInfo? GetDefaultCardProfile()

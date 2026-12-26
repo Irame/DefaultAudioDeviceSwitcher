@@ -367,3 +367,6 @@ repo/
 .flatpak-builder/
 build-dir/
 nuget-sources.json
+
+# Ignore AppImage build
+*.AppImage
